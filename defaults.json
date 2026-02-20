@@ -1,0 +1,26 @@
+[
+	{
+		"id": "example-dom-tweak",
+		"name": "Example: DOM tweak",
+		"enabled": false,
+		"matches": ["*://example.com/*"],
+		"runAt": "document_idle",
+		"files": ["scripts/test/dom_tweak.js"]
+	},
+	{
+		"id": "example-page-vars",
+		"name": "Example: page-context access",
+		"enabled": false,
+		"matches": ["*://example.com/*"],
+		"runAt": "document_start",
+		"files": ["scripts/test/page_vars.js"]
+	},
+	{
+		"id": "consol",
+		"name": "consol",
+		"enabled": false,
+		"matches": ["*"],
+		"runAt": "document_idle",
+		"files": ["scripts/test/consol.js"]
+	}
+]

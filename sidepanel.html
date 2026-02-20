@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Element Extractor & User Scripts</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="panel-title">Element Extractor & User Scripts</h1>
+      <div class="url-bar">
+        <div class="url-display" id="currentUrl">No page loaded</div>
+        <button id="refreshTab" class="btn btn-small btn-secondary" title="Refresh target to active tab" aria-label="Refresh target tab">🔄</button>
+      </div>
+    </header>
+
+    <nav class="tab-bar">
+      <button class="tab-btn is-active" data-tab="tab-extractor">Extractor</button>
+      <button class="tab-btn" data-tab="tab-userscripts">User Scripts</button>
+    </nav>
+
+    <!-- ============ Extractor Tab ============ -->
+    <div id="tab-extractor" class="tab-content is-active">
+
+      <section class="card">
+        <h2 class="section-title">Selector</h2>
+
+        <div class="controls-bar" style="margin-bottom: var(--space-3)">
+          <button id="startSelection" class="btn btn-primary">
+            <span class="btn-icon" aria-hidden="true">🎯</span> Start Selection
+          </button>
+          <button id="stopSelection" class="btn btn-secondary" disabled>
+            <span class="btn-icon" aria-hidden="true">⏹️</span> Stop Selection
+          </button>
+          <button id="clearAll" class="btn btn-secondary">
+            <span class="btn-icon" aria-hidden="true">🗑️</span> Clear All
+          </button>
+        </div>
+
+        <div class="choice-group choice-group--inline" style="margin-bottom: var(--space-3)">
+          <label class="choice-label">
+            <input type="radio" name="selectorType" value="xpath" checked> XPath
+          </label>
+          <label class="choice-label">
+            <input type="radio" name="selectorType" value="css"> CSS Selector
+          </label>
+        </div>
+
+        <div class="input-group">
+          <textarea id="selectorInput" class="form-textarea" placeholder="Click 'Start Selection' and select an element on the page..."></textarea>
+          <div class="input-actions">
+            <button id="testSelector" class="btn btn-small btn-secondary">Test Selector</button>
+            <label class="choice-label choice-label--muted">
+              <input type="checkbox" id="liveTest"> Live test
+            </label>
+          </div>
+        </div>
+
+        <div id="selectorResult" class="status-message"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Data Extraction</h2>
+
+        <div class="choice-group" style="margin-bottom: var(--space-3)">
+          <label class="choice-label">
+            <input type="checkbox" id="extractInnerText" checked> Inner Text
+          </label>
+          <label class="choice-label">
+            <input type="checkbox" id="extractInnerHTML"> Inner HTML
+          </label>
+          <label class="choice-label">
+            <input type="checkbox" id="extractOuterHTML"> Outer HTML
+          </label>
+          <label class="choice-label">
+            <input type="checkbox" id="extractAttributes"> Specific Attributes
+          </label>
+        </div>
+
+        <div id="attributeInputSection" class="collapsible-section">
+          <input type="text" id="attributeList" class="form-input" placeholder="e.g., href, src, data-id (comma-separated)">
+        </div>
+
+        <button id="extractData" class="btn btn-primary">
+          <span class="btn-icon" aria-hidden="true">📤</span> Extract Data
+        </button>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Results <span id="resultCount"></span></h2>
+
+        <div class="choice-group choice-group--inline" style="margin-bottom: var(--space-3)">
+          <label class="choice-label">
+            <input type="radio" name="resultFormat" value="json" checked> JSON
+          </label>
+          <label class="choice-label">
+            <input type="radio" name="resultFormat" value="plain"> Plain List
+          </label>
+        </div>
+
+        <div class="result-actions">
+          <button id="copyResults" class="btn btn-small btn-secondary">📋 Copy</button>
+          <button id="downloadJSON" class="btn btn-small btn-secondary">💾 JSON</button>
+          <button id="downloadTXT" class="btn btn-small btn-secondary">📄 TXT</button>
+          <button id="downloadCSV" class="btn btn-small btn-secondary">📊 CSV</button>
+        </div>
+
+        <div id="resultsContainer" class="results-container">
+          <div class="empty-state">No data extracted yet</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Templates</h2>
+
+        <div class="template-actions">
+          <button id="saveTemplate" class="btn btn-small btn-secondary">💾 Save Current</button>
+          <button id="manageTemplates" class="btn btn-small btn-secondary">📁 Manage</button>
+        </div>
+
+        <div id="templatesForSite" class="templates-list">
+          <div class="empty-state">No templates for this site</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ User Scripts Tab ============ -->
+    <div id="tab-userscripts" class="tab-content">
+
+      <section class="card">
+        <div class="scripts-toolbar">
+          <div class="choice-group choice-group--inline">
+            <label class="choice-label">
+              <input type="radio" name="scriptsFilter" value="site" checked> This site
+            </label>
+            <label class="choice-label">
+              <input type="radio" name="scriptsFilter" value="all"> All scripts
+            </label>
+          </div>
+          <div class="scripts-toolbar-actions">
+            <button id="addScript" class="btn btn-small btn-primary">+ New Script</button>
+            <button id="reloadDefaults" class="btn btn-small btn-secondary">Reload Defaults</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="scriptsList" class="scripts-list">
+        <div class="empty-state">No scripts yet</div>
+      </div>
+
+    </div>
+
+    <!-- ============ Modals ============ -->
+
+    <!-- Template Save Modal -->
+    <div id="saveTemplateModal" class="modal" role="dialog" aria-labelledby="saveTemplateTitle" aria-modal="true">
+      <div class="modal-content">
+        <h3 id="saveTemplateTitle" class="modal-title">Save Template</h3>
+        <input type="text" id="templateName" class="form-input" placeholder="Template name...">
+        <label class="choice-label">
+          <input type="checkbox" id="templateGlobal"> Make template global (works on all sites)
+        </label>
+        <div class="modal-actions">
+          <button id="confirmSaveTemplate" class="btn btn-primary">Save</button>
+          <button id="cancelSaveTemplate" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Template Manager Modal -->
+    <div id="manageTemplatesModal" class="modal" role="dialog" aria-labelledby="manageTemplatesTitle" aria-modal="true">
+      <div class="modal-content modal-content--large">
+        <h3 id="manageTemplatesTitle" class="modal-title">Manage Templates</h3>
+        <div class="template-filter">
+          <input type="text" id="templateSearchInput" class="form-input" placeholder="Search templates...">
+          <select id="templateFilterSite" class="form-select">
+            <option value="all">All Sites</option>
+            <option value="current">Current Site Only</option>
+          </select>
+        </div>
+        <div id="allTemplatesList" class="all-templates-list"></div>
+        <div class="modal-actions">
+          <button id="closeManageTemplates" class="btn btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script Export Modal -->
+    <div id="scriptExportModal" class="modal" role="dialog" aria-labelledby="scriptExportTitle" aria-modal="true">
+      <div class="modal-content modal-content--large">
+        <h3 id="scriptExportTitle" class="modal-title">Export Script</h3>
+        <p class="form-hint" style="margin-bottom: var(--space-3)">To convert this to a file-based script:</p>
+        <ol class="export-steps">
+          <li>
+            <strong>Download the script file:</strong>
+            <button id="exportDownloadBtn" class="btn btn-small btn-primary" style="margin-left: var(--space-2)">Download .js file</button>
+          </li>
+          <li>
+            <strong>Move it</strong> into the extension's <code>scripts/</code> folder (e.g. <code id="exportFilePath">scripts/my-script.js</code>)
+          </li>
+          <li>
+            <strong>Add this entry</strong> to <code>defaults.json</code>:
+            <div style="position: relative">
+              <pre id="exportJsonSnippet" class="code-preview"></pre>
+              <button id="exportCopyJson" class="btn btn-small btn-secondary" style="position: absolute; top: var(--space-1); right: var(--space-1)">Copy</button>
+            </div>
+          </li>
+          <li><strong>Reload the extension</strong> at <code>chrome://extensions</code></li>
+        </ol>
+        <div class="modal-actions">
+          <button id="closeExportModal" class="btn btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script Edit Modal -->
+    <div id="scriptEditModal" class="modal" role="dialog" aria-labelledby="scriptEditTitle" aria-modal="true">
+      <div class="modal-content modal-content--large">
+        <h3 id="scriptEditTitle" class="modal-title">New Script</h3>
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" id="scriptName" class="form-input" placeholder="My Script">
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL Match Patterns <span class="form-hint">(comma-separated, e.g. *://example.com/*)</span></label>
+          <input type="text" id="scriptMatches" class="form-input" placeholder="*://example.com/*">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Run At</label>
+          <select id="scriptRunAt" class="form-select">
+            <option value="document_idle">document_idle (page fully loaded)</option>
+            <option value="document_end">document_end (DOM ready)</option>
+            <option value="document_start">document_start (earliest)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Code</label>
+          <textarea id="scriptCode" class="form-textarea code-editor" placeholder="// Your JavaScript here..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button id="saveScript" class="btn btn-primary">Save</button>
+          <button id="cancelScript" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

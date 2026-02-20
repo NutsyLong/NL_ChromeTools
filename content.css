@@ -1,0 +1,13 @@
+/* Content script styles for element highlighting */
+
+#element-extractor-overlay {
+  box-sizing: border-box;
+  transition: all 0.1s ease;
+}
+
+#element-extractor-label {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
